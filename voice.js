@@ -6,6 +6,7 @@
 //   "slow" / "slower" -> 1x -> 0.5x -> 0.25x (stays there)
 //   "fast" / "faster" -> 0.25x -> 0.5x -> 1x (stays there)
 //   "hands off" / "hands on" -> hide or show the hands
+//   and everyday ways to say them: "start over", "one more time", "too fast", "go back" (PHRASES below)
 // While training (its button): "left hand" / "right hand" / "both hands", "next" / "previous", "first" ...
 //   "fourth", "all parts", and "play" / "again" / "from the start" for the start of the round (script.js)
 // The same in Hebrew (the switch in the info popup picks the language the mic listens for).
@@ -28,43 +29,77 @@
 
   // Words the recogniser may give for each command (it sometimes hears "pause" or "skipped").
   const WORDS = {
-    play: "play", plays: "play", played: "play", start: "play", started: "play",
-    resume: "resume", continue: "resume", continues: "resume", continued: "resume",
-    again: "again",
-    stop: "stop", stopped: "stop", pause: "stop", paused: "stop",
-    back: "back", rewind: "back",
-    skip: "skip", skipped: "skip", forward: "skip", forwards: "skip",
-    restart: "restart", restarts: "restart", reset: "restart", resets: "restart", beginning: "restart",
-    slow: "slow", slower: "slow", slowly: "slow",
-    fast: "fast", faster: "fast", quicker: "fast",
+    play: "play", plays: "play", played: "play", playing: "play", start: "play", started: "play", starting: "play",
+    resume: "resume", resumes: "resume", resumed: "resume", unpause: "resume",
+    continue: "resume", continues: "resume", continued: "resume", continuing: "resume",
+    again: "again", repeat: "again", repeats: "again", repeated: "again", replay: "again",
+    stop: "stop", stopped: "stop", stopping: "stop", pause: "stop", paused: "stop", pausing: "stop",
+    halt: "stop", wait: "stop", freeze: "stop", enough: "stop",
+    back: "back", backward: "back", backwards: "back", rewind: "back", return: "back",
+    skip: "skip", skipped: "skip", skipping: "skip", forward: "skip", forwards: "skip", ahead: "skip", jump: "skip", advance: "skip",
+    restart: "restart", restarts: "restart", restarting: "restart", reset: "restart", resets: "restart", beginning: "restart",
+    slow: "slow", slower: "slow", slowly: "slow", slowdown: "slow",
+    fast: "fast", faster: "fast", quick: "fast", quicker: "fast", quickly: "fast",
     // Training ("left hand" is heard as "left", "both hands" as "both")
     left: "handLeft", right: "handRight", both: "handBoth", together: "handBoth",
-    next: "next", previous: "previous",
-    all: "allParts", whole: "allParts", everything: "allParts",
+    lefthand: "handLeft", righthand: "handRight",
+    next: "next", following: "next", another: "next", previous: "previous", previously: "previous", prior: "previous",
+    all: "allParts", whole: "allParts", everything: "allParts", entire: "allParts",
   };
   // Spoken softly, words often come back slightly wrong; these are the usual sound-alikes
   const SOUND_ALIKES = {
-    play: ["pay", "plate", "clay", "blay", "plae"],
+    play: ["pay", "plate", "clay", "blay", "plae", "player"],
     start: ["star", "stars", "starts"],
-    stop: ["top", "stops", "stomp", "stopp"],
+    stop: ["top", "stops", "stomp", "stopp", "stob", "stub"],
     pause: ["paws", "pose", "pauses"],
-    back: ["bag", "pack", "backs"],
+    back: ["bag", "pack", "backs", "beck"],
     skip: ["skit", "skips"],
-    again: ["agen", "agin"],
+    again: ["agen", "agin", "gain", "against"],
     restart: ["restarted", "begin"],
-    slow: ["snow", "flow", "slows", "slowed"],
-    fast: ["past", "fist", "fest"],
+    slow: ["snow", "flow", "slows", "slowed", "lower", "flower"],
+    fast: ["past", "fist", "fest", "foster"],
     left: ["lift", "loft", "laughed", "lefts"],
-    right: ["write", "rite", "wright", "ride", "bright", "rights"],
-    both: ["boat", "booth", "boath"],
+    right: ["write", "rite", "wright", "ride", "bright", "rights", "light"],
+    both: ["boat", "booth", "boath", "bolt"],
     next: ["nest", "text", "necks", "neck", "nix", "nexus"],
-    previous: ["previews", "prev"],
+    previous: ["previews", "prev", "precious"],
     more: ["moore", "mower", "mor"],
     all: ["awl"],
   };
   for (const [word, likes] of Object.entries(SOUND_ALIKES)) {
     for (const like of likes) if (!WORDS[like]) WORDS[like] = WORDS[word] || word; // "more" and "again" are handled below
   }
+  // English commands of several words, where the words one by one would do something else or nothing
+  // ("fast forward" is not "fast", "from the top" is not "stop"). Compared without the FILLERS.
+  // [phrases, command, what the first word alone may already have done while the sentence was being heard]
+  const FILLERS = new Set(["the", "a", "an", "my", "me", "it", "your", "please", "just", "ok", "okay", "now", "lets", "can", "you", "could"]);
+  const PHRASES = [
+    [["start over", "start from start", "start from top"], "restart", "play"],
+    [["from start", "from top", "from scratch", "to start", "to top", "do over", "re start", "begin again"], "restart"],
+    [["back to start", "back to top", "back to beginning"], "restart", "back"],
+    [["one more time", "1 more time", "once more time", "once more", "one more go", "another time", "another go"], "again"],
+    [["one more", "1 more", "add another", "add one", "add 1"], "next"],
+    [["keep going", "keep playing", "go on", "carry on", "dont stop"], "resume"],
+    [["go ahead"], "play"],
+    [["hold on", "hold on second", "hold up", "wait second", "one second", "1 second"], "stop"],
+    [["fast forward"], "skip"],
+    [["skip back", "jump back"], "back"],
+    [["too fast", "not so fast", "less fast", "speed down"], "slow"],
+    [["too slow", "not so slow", "less slow", "speed up", "hurry up"], "fast"],
+    [["two hands", "2 hands", "to hands", "too hands"], "handBoth"],
+    [["left and right"], "handBoth", "handLeft"],
+    [["right and left"], "handBoth", "handRight"],
+    [["last part", "last one", "part before", "one before"], "previous"],
+    [["full song", "every part"], "allParts"],
+    [["turn off hands", "switch off hands"], "handsOff"],
+    [["turn on hands", "switch on hands", "hands back"], "handsOn"],
+    [["all right"], null], // just talk
+  ].flatMap(([list, cmd, early]) => list.map((p) => ({ words: p.split(" "), cmd, early })))
+    .sort((a, b) => b.words.length - a.words.length); // the longest match wins
+  // Beginnings of those that wait a moment for the next word, because acting on them at once would be wrong
+  const WAIT_FOR_MORE = new Set(["fast", "all", "one", "1", "one more", "1 more", "another", "add", "two", "2", "hold on"]);
+  // In training "back" takes a part off, so there it waits too
+  const WAIT_IN_TRAINING = new Set(["back", "back to"]);
   // The same commands in Hebrew, with the forms people say them in (to a man or a woman, "you'll ...")
   const WORDS_HE = {
     play: ["נגן", "תנגן", "נגני", "תנגני", "נגנו", "פליי", "לנגן", "מנגן", "ניגון", "נגינה", "נגנן"],
@@ -99,7 +134,7 @@
   const HANDS_WORDS = new Set(["hands", "hand", "hans"]);
   const HANDS_NEXT = { off: "handsOff", of: "handsOff", on: "handsOn" };
   // ...or preceded by a word: "no hands", "without hands", "hide hands" / "show hands", "with hands"
-  const HANDS_BEFORE = { no: "handsOff", without: "handsOff", hide: "handsOff", show: "handsOn", with: "handsOn" };
+  const HANDS_BEFORE = { no: "handsOff", without: "handsOff", hide: "handsOff", remove: "handsOff", show: "handsOn", with: "handsOn" };
   // Parts in training: "first" ... "sixth" (also "1st"), "part two" / "part 2"; Hebrew ordinals ("שני"),
   // or "חלק" / "קטע" with a number ("חלק 2", "קטע שתיים")
   const ORDINALS = {
@@ -109,13 +144,18 @@
   };
   // "הראשון", "השני" ... ("the first"): the same parts
   for (const w of Object.keys(ORDINALS)) if (/^[\u05D0-\u05EA]/.test(w) && w !== "רשון") ORDINALS[`ה${w}`] = ORDINALS[w];
-  const PART_WORDS = new Set(["part", "parts", "phrase", "חלק", "החלק", "בחלק", "לחלק", "קטע", "הקטע", "בקטע", "לקטע"]);
+  const PART_WORDS = new Set(["part", "parts", "phrase", "section", "number", "park", "port", "חלק", "החלק", "בחלק", "לחלק", "קטע", "הקטע", "בקטע", "לקטע"]);
   const NUMBERS = {
     1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, one: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6,
+    won: 1, tree: 3, free: 3,
     אחד: 1, אחת: 1, שתיים: 2, שניים: 2, שתים: 2, שלוש: 3, שלושה: 3, ארבע: 4, ארבעה: 4, חמש: 5, חמישה: 5, שש: 6, שישה: 6,
   };
   // Said alone, a Hebrew number is a part too ("שלוש"), as is a number the recogniser writes as a digit
   const NUMBERS_ALONE = new Set(["1", "2", "3", "4", "5", "6", "שתיים", "שתים", "שלוש", "ארבע", "חמש", "שש"]);
+  // English numbers alone: "three" is a part, but not when counting aloud ("one two three four").
+  // The ones that are also everyday words count only when nothing else was said.
+  const NUMBERS_EN = new Set(["1", "2", "3", "4", "5", "6", "two", "three", "four", "five", "six"]);
+  const NUMBERS_EN_ONLY = new Set(["one", "won", "to", "too", "tree", "free", "for"]);
   // "more", "add more", "עוד", "הוסף עוד", "עוד חלק": add the next part (once, however many of these words)
   const MORE_WORDS = new Set(["more", "moore", "mower", "mor", "add", "ad", "עוד", "הוסף", "תוסיף", "הוסיפי", "תוסיפי", "להוסיף", "אוד", "הוסיף", "מור"]);
   // "כל החלקים", "כל השיר" ... = all parts; "עוד פעם" = again
@@ -212,7 +252,7 @@
   let blocked = false; // mic refused or missing: stop retrying until the dot is tapped
   let serviceFails = 0; // speech service unreachable, in a row: retry less often, and show it on the button
   let restartTimer = 0;
-  let firedPerResult = []; // per result index: how many commands already acted on
+  let firedPerResult = []; // per result index: the commands already acted on
   let lastCmd = "";
   let lastCmdAt = 0;
   let toastTimer = 0;
@@ -370,12 +410,43 @@
   function commandsIn(transcript, final = true) {
     const words = transcript
       .toLowerCase()
+      .replace(/([a-z])['’](?=[a-z])/g, "$1") // "don't" -> "dont"
       .replace(/[\u0591-\u05C7]/g, "") // Hebrew vowel marks
       .replace(/[^a-z0-9\u05D0-\u05EA\s]/g, " ")
       .split(/\s+/)
-      .filter(Boolean);
+      .filter((w) => w && !FILLERS.has(w));
     const found = [];
+    let skipTo = 0; // words before this one were part of a phrase
     words.forEach((w, i) => {
+      if (i < skipTo || found.held) return;
+      if (!final) {
+        const rest = words.slice(i).join(" ");
+        // A number after "part" is complete; alone, it may still become "two hands" or counting
+        const number = lang === "en" && i === words.length - 1 && NUMBERS_EN.has(w);
+        if (!PART_WORDS.has(words[i - 1]) && (WAIT_FOR_MORE.has(rest) || number || (training && WAIT_IN_TRAINING.has(rest)))) {
+          found.held = true;
+          return;
+        }
+      }
+      const phrase = PHRASES.find((p) => p.words.every((x, k) => words[i + k] === x));
+      if (phrase && !PART_WORDS.has(words[i - 1])) {
+        if (phrase.cmd) found.push({ cmd: phrase.cmd, word: phrase.words.join(" "), early: phrase.early });
+        skipTo = i + phrase.words.length;
+        return;
+      }
+      // "go" is "play" unless it leads to another command ("go back", "go slower")
+      if (w === "go") {
+        if (i === words.length - 1) {
+          if (final) found.push({ cmd: "play", word: w });
+          else found.held = true;
+        }
+        return;
+      }
+      if (lang === "en" && NUMBERS[w] && !PART_WORDS.has(words[i - 1])) {
+        const counting = NUMBERS[words[i - 1]] || NUMBERS[words[i + 1]];
+        if (NUMBERS_EN.has(w) ? !counting : final && words.length === 1 && NUMBERS_EN_ONLY.has(w)) found.push({ cmd: "part", arg: NUMBERS[w], word: w });
+        return;
+      }
       // "חלק שני" / "הוסף עוד" can't become a two-word command: no need to wait
       if (!final && i === words.length - 1 && ((w === "עוד" && !MORE_WORDS.has(words[i - 1])) || (w === "שני" && !PART_WORDS.has(words[i - 1])))) {
         found.held = true;
@@ -400,7 +471,7 @@
       else if (w === "handson" || w === "hanson" || w === "handsome") found.push({ cmd: "handsOn", word: w });
     });
     // "חזור להתחלה" ("back to the start") is one command: restart
-    const cmds = found.filter((c, i) => !(c.cmd === "back" && found[i + 1]?.cmd === "restart"));
+    const cmds = found.filter((c, i) => !(c.cmd === "back" && found[i + 1]?.cmd === "restart" && (found[i + 1].early = "back")));
     cmds.held = found.held;
     return cmds;
   }
@@ -505,12 +576,14 @@
   let holdTimer = 0;
 
   function fire(i, found, alt = 0) {
-    const done = firedPerResult[i] || 0;
-    for (let k = done; k < found.length; k++) {
+    const fired = (firedPerResult[i] ||= []);
+    for (let k = 0; k < found.length; k++) {
+      // Already acted on, unless more words turned it into another command ("start" -> "start over")
+      if (k < fired.length && !(found[k].early && fired[k] === found[k].early)) continue;
+      fired[k] = found[k].cmd;
       const result = runCommand(found[k]);
       heard[i]?.did.push({ cmd: found[k].cmd, arg: found[k].arg, word: found[k].word, alt, result });
     }
-    firedPerResult[i] = Math.max(done, found.length);
   }
 
   function onResult(e) {
@@ -525,7 +598,7 @@
       for (; a < result.length; a++) {
         found = commandsIn(result[a].transcript, result.isFinal);
         if (found.held && !held) held = { i, transcript: result[a].transcript, alt: a };
-        if (found.length) break;
+        if (found.length || found.held) break;
       }
       fire(i, found, a);
       if (result.isFinal) logHeard(i);
