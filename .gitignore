@@ -1,0 +1,5 @@
+.DS_Store
+# Logs and cache written by a Claude Code plugin; made again by itself
+.a5c/
+# Python leftovers
+__pycache__/

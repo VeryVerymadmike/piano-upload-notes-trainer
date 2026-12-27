@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Piano Guide</title>
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/favicon-48.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Piano Guide" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="bar">
+      <div class="bar-row">
+        <button id="helpBtn" class="icon-btn" type="button" aria-label="Voice commands help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M11,17h2V11H11v6Zm1.71-8.29Q13,8.42 13,8q0-0.43-0.29-0.71T12,7T11.29,7.29T11,8q0,0.42 0.29,0.71T12,9t0.71-0.29ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z" /></svg>
+        </button>
+        <div class="song-picker">
+          <!-- The real list, kept hidden: script.js uses it; song-picker.js shows it as the dropdown below -->
+          <select id="songSelect" class="song-native" aria-hidden="true" tabindex="-1"></select>
+          <button id="songTrigger" class="song-select" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="songList">
+            <svg class="song-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M11.18,18.83Q10,17.65 10,16t1.18-2.83T14,12q0.58,0 1.06,0.14T16,12.55V4h6V7H18v9q0,1.65-1.18,2.82T14,20t-2.82-1.18ZM2,16q0-2.48 0.95-4.66T5.53,7.52T9.34,4.95T14,4V6q-2.05,0-3.88,0.79T6.94,8.94Q5.58,10.3 4.79,12.11T4,16H2Zm4,0q0-1.65 0.64-3.11t1.73-2.55T10.9,8.63T14,8v2q-2.5,0-4.25,1.75T8,16H6Z" /></svg>
+            <span class="song-label"></span>
+          </button>
+          <ul id="songList" class="song-list" role="listbox" aria-label="Songs" tabindex="-1" hidden></ul>
+        </div>
+        <!-- Training mode: loops one phrase at a time (script.js); the badge shows the phrase, or L / R for one hand -->
+        <button id="trainBtn" class="train-btn" type="button" aria-pressed="false" aria-label="Training: loop one phrase at a time" title="Training: loop one phrase at a time">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7,22L3,18L7,14L8.4,15.45L6.85,17H17V13H19V19H6.85L8.4,20.55L7,22ZM5,11V5H17.15L15.6,3.45L17,2L21,6L17,10L15.6,8.55L17.15,7H7V11H5Z" /></svg>
+          <span class="train-badge" aria-hidden="true"></span>
+        </button>
+        <button id="voiceBtn" class="mic" aria-label="Voice commands" title='Voice commands: "play" / "start", "stop", "back", "skip" / "forward", "restart" / "reset", "slow", "fast"'>
+          <span class="mic-blob-wrap" aria-hidden="true"><span class="mic-blob"></span></span>
+          <svg class="mic-icon mic-on" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M9.88,13.13Q9,12.25 9,11V5Q9,3.75 9.88,2.88T12,2t2.13,0.88T15,5v6q0,1.25-0.88,2.13T12,14T9.88,13.13ZM12,8ZM11,21V17.93Q8.4,17.58 6.7,15.6T5,11H7q0,2.07 1.46,3.54T12,16t3.54-1.46T17,11h2q0,2.63-1.7,4.6T13,17.93V21H11Zm1.71-9.29Q13,11.43 13,11V5q0-0.43-0.29-0.71T12,4T11.29,4.29T11,5v6q0,0.42 0.29,0.71T12,12t0.71-0.29Z" /></svg>
+          <svg class="mic-icon mic-off" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.75,14.95L16.3,13.5q0.35-0.58 0.52-1.2T17,11h2q0,1.1-0.32,2.09q-0.32,0.99-0.93,1.86ZM12,9.15Zm2.8,2.8L13,10.15V5q0-0.43-0.29-0.71T12,4T11.29,4.29T11,5V8.15l-2-2V5Q9,3.75 9.88,2.88T12,2t2.13,0.88T15,5v6q0,0.27-0.06,0.5T14.8,11.95ZM11,21V17.93Q8.4,17.58 6.7,15.6T5,11H7q0,2.07 1.44,3.54T12,16q0.85,0 1.61-0.26Q14.38,15.48 15,15l1.43,1.43Q15.7,17 14.84,17.4T13,17.93V21H11Zm8.8,1.6L1.4,4.2L2.8,2.8L21.2,21.2l-1.4,1.4Z" /></svg>
+        </button>
+      </div>
+      <div id="volumeRow" class="bar-row volume">
+        <svg class="vol-icon vol-on" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M11.18,18.83Q10,17.65 10,16t1.18-2.83T14,12q0.58,0 1.06,0.14T16,12.55V4h6V7H18v9q0,1.65-1.18,2.82T14,20t-2.82-1.18ZM2,16q0-2.48 0.95-4.66T5.53,7.52T9.34,4.95T14,4V6q-2.05,0-3.88,0.79T6.94,8.94Q5.58,10.3 4.79,12.11T4,16H2Zm4,0q0-1.65 0.64-3.11t1.73-2.55T10.9,8.63T14,8v2q-2.5,0-4.25,1.75T8,16H6Z" /></svg>
+        <svg class="vol-icon vol-off" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M15.4,16L14,14.6L16.6,12L14,9.4L15.4,8L18,10.6L20.6,8L22,9.4L19.4,12L22,14.6L20.6,16L18,13.4L15.4,16ZM3,15V9H7l5-5V20L7,15H3Zm7-6.15L7.85,11H5v2H7.85L10,15.15V8.85ZM7.5,12Z" /></svg>
+        <div id="volumeWrap" class="volume-wrap">
+          <input id="volumeRange" class="volume-range" type="range" min="0" max="100" step="1" value="100" aria-label="Volume" />
+          <span id="volumeVal" class="volume-knob-val" aria-hidden="true">100</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage" class="stage">
+      <canvas id="guideCanvas"></canvas>
+      <div id="progress" class="progress" role="progressbar" aria-label="Song position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressFill" class="progress-fill"></div>
+        <div id="progressLabel" class="progress-label"></div>
+      </div>
+      <div id="dropOverlay" class="drop-overlay">Drop notes.json or audio/video here</div>
+      <div id="voiceToast" class="voice-toast" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- Voice commands help, opened by the info button in the header -->
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+    <div class="help-panel">
+      <div class="help-head">
+        <h2 id="helpTitle"><svg class="help-title-icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M2,22V20q1.15,0 2.28-0.15t2.2-0.55q-1.15-0.57-1.81-1.66T4,15.28V13H8V10h3.38L8.1,3.45l1.8-0.9L13.18,9.1q0.5,1-0.07,1.95T11.4,12H10v1q0,0.82-0.59,1.41Q8.83,15 8,15H6v0.28q0,0.87 0.54,1.54T7.9,17.7l0.3,0.07q1,0.25 1.13,1.25t-0.78,1.5q-1.5,0.83-3.16,1.15Q3.73,22 2,22Zm14.3-2.85l-1.43-1.4q0.53-0.52 0.83-1.21T16,15.05t-0.3-1.49t-0.83-1.21l1.43-1.43q0.8,0.8 1.25,1.86T18,15.05T17.55,17.3T16.3,19.15ZM19.13,22L17.7,20.58q1.08-1.07 1.69-2.49Q20,16.68 20,15.05Q20,13.4 19.39,12T17.7,9.52L19.13,8.1q1.35,1.35 2.11,3.13T22,15.05q0,2.03-0.76,3.81T19.13,22Z" /></svg><span id="helpTitleText">Voice commands</span></h2>
+        <button id="helpClose" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z" /></svg>
+        </button>
+      </div>
+      <!-- Which language the mic listens for; the list below shows that language's commands -->
+      <div class="lang-switch" role="radiogroup" aria-label="Voice language">
+        <button type="button" role="radio" data-lang="en" aria-checked="true">English</button>
+        <button type="button" role="radio" data-lang="he" aria-checked="false" lang="he">עברית</button>
+      </div>
+      <ul class="help-list" data-lang="en">
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg>Play / Continue</span>
+          <span class="help-what">Plays from where it is</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pause" /></svg>Stop / Pause</span>
+          <span class="help-what">Pauses</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon mirrored" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-ff" /></svg>Back</span>
+          <span class="help-what">Back 10 seconds</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-ff" /></svg>Skip / Forward</span>
+          <span class="help-what">Ahead 10 seconds</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-prev" /></svg>Restart / Reset</span>
+          <span class="help-what">From the beginning</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Slow / Slower</span>
+          <span class="help-what">1 → 0.5 → 0.25</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Fast / Faster</span>
+          <span class="help-what">0.25 → 0.5 → 1</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Hands off</span>
+          <span class="help-what">Hides the hands; keys light up in finger colors. Also “no hands”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Hands on</span>
+          <span class="help-what">Shows the hands again</span>
+        </li>
+        <li class="help-section">Training: after tapping the loop button</li>
+        <li class="help-row">
+          <span class="help-cmd">Next / More</span>
+          <span class="help-what">Adds the next part: 1, then 1–2, 1–3… Also “add more”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Previous</span>
+          <span class="help-what">Takes the last part off</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">First … Fourth</span>
+          <span class="help-what">Just that part. Also “part 2”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">All parts</span>
+          <span class="help-what">Every part. Also “all”, “whole song”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Again / Play</span>
+          <span class="help-what">The start of the same parts. Also “from the start”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Left hand</span>
+          <span class="help-what">Only the left hand. Also “left”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Right hand</span>
+          <span class="help-what">Only the right hand. Also “right”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">Both hands</span>
+          <span class="help-what">Both hands again. Also “both”</span>
+        </li>
+      </ul>
+      <ul class="help-list" data-lang="he" dir="rtl" lang="he" hidden>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-play" /></svg>נגן / המשך</span>
+          <span class="help-what">מנגן מהמקום שבו עצר</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pause" /></svg>עצור / הפסק</span>
+          <span class="help-what">עוצר</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon mirrored" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-ff" /></svg>אחורה</span>
+          <span class="help-what">10 שניות אחורה</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-ff" /></svg>קדימה / דלג</span>
+          <span class="help-what">10 שניות קדימה</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd"><svg class="icon" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-prev" /></svg>מההתחלה / מחדש / התחל / שוב</span>
+          <span class="help-what">מתחיל מההתחלה</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">לאט / יותר לאט</span>
+          <span class="help-what"><span dir="ltr">1 → 0.5 → 0.25</span></span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">מהר / יותר מהר</span>
+          <span class="help-what"><span dir="ltr">0.25 → 0.5 → 1</span></span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">בלי ידיים / ללא ידיים</span>
+          <span class="help-what">מסתיר את הידיים, המקשים נצבעים בצבעי האצבעות</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">עם ידיים</span>
+          <span class="help-what">מחזיר את הידיים</span>
+        </li>
+        <li class="help-section">תרגול: אחרי לחיצה על כפתור הלולאה</li>
+        <li class="help-row">
+          <span class="help-cmd">הבא / עוד</span>
+          <span class="help-what">מוסיף את החלק הבא: 1, אחר כך 1–2, 1–3… גם “הוסף עוד”, “עוד חלק”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">הקודם</span>
+          <span class="help-what">מוריד את החלק האחרון</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">ראשון … רביעי</span>
+          <span class="help-what">רק החלק הזה. גם “חלק שתיים”, “שלוש”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">הכל / כל החלקים</span>
+          <span class="help-what">כל החלקים. גם “כל השיר”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">שוב / נגן</span>
+          <span class="help-what">מתחילת אותם חלקים. גם “מהתחלה”, “התחל”, “עוד פעם”, “שוב פעם”</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">שמאל / יד שמאל</span>
+          <span class="help-what">רק יד שמאל</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">ימין / יד ימין</span>
+          <span class="help-what">רק יד ימין</span>
+        </li>
+        <li class="help-row">
+          <span class="help-cmd">שתי ידיים / ביחד</span>
+          <span class="help-what">שתי הידיים שוב</span>
+        </li>
+      </ul>
+      <!-- What the mic heard and what it did: filled in by voice-help.js from the log voice.js keeps -->
+      <details class="voice-log" id="voiceLog">
+        <summary>Heard log <span class="voice-log-count" id="voiceLogCount"></span></summary>
+        <p class="voice-log-note">Kept on this phone only. Copy it and paste it to Claude to improve the words.</p>
+        <div class="voice-log-bar">
+          <label class="voice-log-filter"><input type="checkbox" id="voiceLogMissOnly"> Only not working</label>
+          <button type="button" id="voiceLogCopy">Copy</button>
+          <button type="button" id="voiceLogClear">Clear</button>
+        </div>
+        <ol class="voice-log-list" id="voiceLogList"></ol>
+      </details>
+      <p class="help-credit">Piano sound: <a href="piano/README.txt">Salamander Grand Piano</a> by Alexander Holm (CC BY 3.0)</p>
+    </div>
+  </dialog>
+
+  <!-- Edge ripple for the mic blob: noise pushes the edge around, then blur + alpha threshold
+       gives it a soft, wet-looking outline (a gentle threshold, not a hard cut). -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <!-- Command icons, shared by the help popup and the pills that float up when a command is heard -->
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8,19V5l11,7L8,19Zm2-7Zm0,3.35L15.25,12L10,8.65v6.7Z" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M13,19V5h6V19H13ZM5,19V5h6V19H5Zm10-2h2V7H15V17ZM7,17H9V7H7V17ZM7,7V17V7Zm8,0V17V7Z" /></symbol>
+    <symbol id="i-ff" viewBox="0 0 24 24"><path d="M2.5,18V6l9,6l-9,6Zm10,0V6l9,6l-9,6Zm-8-6Zm10,0Zm-10,2.25L7.9,12L4.5,9.75v4.5Zm10,0L17.9,12L14.5,9.75v4.5Z" /></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5.5,18V6h2V18h-2Zm13,0l-9-6l9-6V18Zm-2-6Zm0,2.25V9.75L13.1,12l3.4,2.25Z" /></symbol>
+    <filter id="micBlobEdge" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" />
+      <feDisplacementMap id="micBlobDisplacement" in="SourceGraphic" scale="1" />
+      <feGaussianBlur stdDeviation="1.8" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0
+                                           0 1 0 0 0
+                                           0 0 1 0 0
+                                           0 0 0 7 -3" />
+    </filter>
+  </svg>
+
+  <script src="./songs/list.js"></script>
+  <script src="./script.js"></script>
+  <script src="./song-picker.js"></script>
+  <script src="./voice.js"></script>
+  <script src="./voice-help.js"></script>
+  <script>
+    // Installable app + offline: see sw.js
+    if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  </script>
+</body>
+</html>

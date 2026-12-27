@@ -1,0 +1,14 @@
+#!/bin/sh
+# Add a song to Piano Guide from a YouTube link or a video/audio file:
+#   ./add-song "https://www.youtube.com/watch?v=..."
+#   ./add-song ~/Movies/lesson.mov --title "My Song"
+#   ./add-song --help
+# Uses the Python tools installed in ~/piano-guide/.venv
+HOME_DIR="${PIANO_GUIDE_HOME:-$HOME/piano-guide}"
+PY="$HOME_DIR/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+  echo "Can't find the Python tools at $PY" >&2
+  echo "To install them, follow tools/README.md" >&2
+  exit 1
+fi
+exec "$PY" "$(cd "$(dirname "$0")" && pwd)/tools/add_song.py" "$@"
