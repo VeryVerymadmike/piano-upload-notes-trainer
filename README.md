@@ -2,7 +2,9 @@
 
 A piano trainer that turns a recording into a lesson: every note on the keyboard, with the hand and the finger that plays it, and short parts to practice in a loop.
 
-![Piano Guide playing Ode to Joy](docs/piano-guide.png)
+[![Piano Guide playing Ode to Joy](docs/piano-guide.png)](https://veryverymadmike.github.io/piano-upload-notes-trainer/)
+
+**[Try it live](https://veryverymadmike.github.io/piano-upload-notes-trainer/)**
 
 - **Practice in parts.** Training plays a short part round and round, then adds the next one.
 - **Voice commands in English and Hebrew.** Both hands stay on the piano: say "slow", "again" or "next".
