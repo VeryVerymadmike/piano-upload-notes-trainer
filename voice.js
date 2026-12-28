@@ -133,6 +133,8 @@
   // "נגן" is sometimes heard as "כן", "מגן" or "גן". Those are also everyday words, so they mean play only as
   // the whole sentence and while the song is paused.
   const PLAY_HE_ALONE = new Set(["כן", "מגן", "גן"]);
+  // The same for "עצור", while the song plays
+  const STOP_HE_ALONE = new Set(["תור", "אור", "דור", "סגור"]);
 
   // Two-word commands: "hands" (or how it is often heard) followed by "off" or "on"
   const HANDS_WORDS = new Set(["hands", "hand", "hans"]);
@@ -423,8 +425,8 @@
     let skipTo = 0; // words before this one were part of a phrase
     words.forEach((w, i) => {
       if (i < skipTo || found.held) return;
-      if (lang === "he" && !playing && words.length === 1 && PLAY_HE_ALONE.has(w)) {
-        if (final) found.push({ cmd: "play", word: w });
+      if (lang === "he" && words.length === 1 && (playing ? STOP_HE_ALONE : PLAY_HE_ALONE).has(w)) {
+        if (final) found.push({ cmd: playing ? "stop" : "play", word: w });
         else found.held = true; // a sentence may follow
         return;
       }
