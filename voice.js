@@ -130,6 +130,10 @@
   // Hebrew glues "and" (ו) and "that" (ש) to the next word: "ותעצור" is "and stop"
   const hebrewCmd = (w) => HEBREW[w] || (/^[וש]/.test(w) ? HEBREW[w.slice(1)] : undefined);
 
+  // "נגן" is sometimes heard as "כן", "מגן" or "גן". Those are also everyday words, so they mean play only as
+  // the whole sentence and while the song is paused.
+  const PLAY_HE_ALONE = new Set(["כן", "מגן", "גן"]);
+
   // Two-word commands: "hands" (or how it is often heard) followed by "off" or "on"
   const HANDS_WORDS = new Set(["hands", "hand", "hans"]);
   const HANDS_NEXT = { off: "handsOff", of: "handsOff", on: "handsOn" };
@@ -419,6 +423,11 @@
     let skipTo = 0; // words before this one were part of a phrase
     words.forEach((w, i) => {
       if (i < skipTo || found.held) return;
+      if (lang === "he" && !playing && words.length === 1 && PLAY_HE_ALONE.has(w)) {
+        if (final) found.push({ cmd: "play", word: w });
+        else found.held = true; // a sentence may follow
+        return;
+      }
       if (!final) {
         const rest = words.slice(i).join(" ");
         // A number after "part" is complete; alone, it may still become "two hands" or counting
