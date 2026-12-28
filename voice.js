@@ -130,9 +130,9 @@
   // Hebrew glues "and" (ו) and "that" (ש) to the next word: "ותעצור" is "and stop"
   const hebrewCmd = (w) => HEBREW[w] || (/^[וש]/.test(w) ? HEBREW[w.slice(1)] : undefined);
 
-  // "נגן" is sometimes heard as "כן" ("yes"). That is also everyday talk, so it means play only when it is
-  // the whole sentence and the song is paused.
-  const PLAY_HE_ALONE = new Set(["כן"]);
+  // "נגן" is sometimes heard as "כן", "מגן" or "גן". Those are also everyday words, so they mean play only as
+  // the whole sentence and while the song is paused.
+  const PLAY_HE_ALONE = new Set(["כן", "מגן", "גן"]);
 
   // Two-word commands: "hands" (or how it is often heard) followed by "off" or "on"
   const HANDS_WORDS = new Set(["hands", "hand", "hans"]);
